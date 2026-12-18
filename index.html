@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Лабораторна робота №5 — Анімація на JavaScript</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f4f8;
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 { color: #243b53; }
+    #stage {
+      position: relative;
+      width: 600px;
+      max-width: 95%;
+      height: 350px;
+      margin: 20px auto;
+      background: #ffffff;
+      border: 3px solid #243b53;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    #ball {
+      position: absolute;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #e63946;
+      left: 0;
+      top: 0;
+    }
+    #square {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: #1d7874;
+      left: 280px;
+      top: 155px;
+    }
+    button {
+      font-size: 16px;
+      padding: 10px 16px;
+      margin: 4px;
+      border: none;
+      border-radius: 6px;
+      background: #243b53;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover { background: #3e5c76; }
+    #info { margin-top: 10px; color: #334e68; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h1>Анімація на JavaScript</h1>
+
+  <div id="stage">
+    <div id="ball"></div>
+    <div id="square"></div>
+  </div>
+
+  <div>
+    <button id="btnStart">▶ Старт</button>
+    <button id="btnStop">⏸ Стоп</button>
+    <button id="btnFaster">⏩ Швидше</button>
+    <button id="btnSlower">⏪ Повільніше</button>
+    <button id="btnColor">🎨 Змінити колір</button>
+    <button id="btnReset">↺ Скинути</button>
+  </div>
+
+  <p id="info">Швидкість: 3 | Стан: зупинено</p>
+
+  <script>
+    // Отримуємо елементи сторінки за їхнім id
+    const stage = document.getElementById("stage");
+    const ball = document.getElementById("ball");
+    const square = document.getElementById("square");
+    const info = document.getElementById("info");
+
+    // Змінні стану анімації
+    let x = 0;            // позиція кульки по горизонталі
+    let y = 0;            // позиція кульки по вертикалі
+    let dx = 3;           // зміщення за один кадр по x
+    let dy = 2;           // зміщення за один кадр по y
+    let speed = 3;        // поточна швидкість (множник)
+    let angle = 0;        // кут обертання квадрата
+    let running = false;  // чи працює анімація
+    let frameId = null;   // id запиту анімаційного кадру
+
+    // Набір кольорів для кнопки "Змінити колір"
+    const colors = ["#e63946", "#f4a261", "#2a9d8f", "#457b9d", "#8338ec", "#ff006e"];
+    let colorIndex = 0;
+
+    // Оновлення текстового напису під кнопками
+    function updateInfo() {
+      info.innerHTML = "Швидкість: " + speed + " | Стан: " + (running ? "працює" : "зупинено");
+    }
+
+    // Один кадр анімації
+    function animate() {
+      const maxX = stage.clientWidth - ball.offsetWidth;
+      const maxY = stage.clientHeight - ball.offsetHeight;
+
+      // Рух кульки з урахуванням швидкості
+      x += dx * speed / 3;
+      y += dy * speed / 3;
+
+      // Відбиття від країв сцени
+      if (x <= 0 || x >= maxX) {
+        dx = -dx;
+        x = Math.max(0, Math.min(x, maxX));
+      }
+      if (y <= 0 || y >= maxY) {
+        dy = -dy;
+        y = Math.max(0, Math.min(y, maxY));
+      }
+
+      ball.style.left = x + "px";
+      ball.style.top = y + "px";
+
+      // Обертання квадрата
+      angle += speed;
+      square.style.transform = "rotate(" + angle + "deg)";
+
+      // Плануємо наступний кадр, якщо анімація не зупинена
+      if (running) {
+        frameId = requestAnimationFrame(animate);
+      }
+    }
+
+    // Старт
+    function startAnimation() {
+      if (!running) {
+        running = true;
+        frameId = requestAnimationFrame(animate);
+        updateInfo();
+      }
+    }
+
+    // Стоп
+    function stopAnimation() {
+      running = false;
+      cancelAnimationFrame(frameId);
+      updateInfo();
+    }
+
+    // Швидше (максимум 15)
+    function faster() {
+      if (speed < 15) {
+        speed++;
+      }
+      updateInfo();
+    }
+
+    // Повільніше (мінімум 1)
+    function slower() {
+      if (speed > 1) {
+        speed--;
+      }
+      updateInfo();
+    }
+
+    // Зміна кольору кульки на наступний зі списку
+    function changeColor() {
+      colorIndex = (colorIndex + 1) % colors.length;
+      ball.style.background = colors[colorIndex];
+    }
+
+    // Скидання в початковий стан
+    function resetAnimation() {
+      stopAnimation();
+      x = 0;
+      y = 0;
+      dx = 3;
+      dy = 2;
+      speed = 3;
+      angle = 0;
+      ball.style.left = "0px";
+      ball.style.top = "0px";
+      square.style.transform = "rotate(0deg)";
+      updateInfo();
+    }
+
+    // Прив'язуємо функції до кнопок
+    document.getElementById("btnStart").addEventListener("click", startAnimation);
+    document.getElementById("btnStop").addEventListener("click", stopAnimation);
+    document.getElementById("btnFaster").addEventListener("click", faster);
+    document.getElementById("btnSlower").addEventListener("click", slower);
+    document.getElementById("btnColor").addEventListener("click", changeColor);
+    document.getElementById("btnReset").addEventListener("click", resetAnimation);
+  </script>
+</body>
+</html>
